@@ -390,6 +390,13 @@
             transform: translateY(-3px);
             box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
         }
+
+        .wallet-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
         
         .nav-item {
             transition: all 0.3s ease;
@@ -533,13 +540,14 @@
                     </div>
                     <h1 class="text-2xl font-bold text-gray-800">集五福</h1>
                 </div>
-                <!-- 中间倒计时 -->
-                <div id="countdown" class="text-lg font-bold text-orange-600 bg-white/90 px-4 py-2 rounded-full shadow-md">
-                    下次分红: 30:00
+                <!-- 年度累积分红开放时间 -->
+                <div id="annualOpenTime" class="text-sm md:text-base font-bold text-orange-600 bg-white/90 px-4 py-2 rounded-full shadow-md text-center">
+                    年度开放（北京时间）：<span id="accumulationEndTime">--</span>
                 </div>
                 <!-- 右侧钱包按钮 -->
                 <button id="walletBtn" class="wallet-button">连接钱包</button>
             </div>
+            <p id="walletStatus" class="text-center md:text-right text-sm text-gray-600 mt-3" role="status" aria-live="polite">正在检测钱包与 BSC 主网...</p>
         </header>
 
         <!-- 主内容区 -->
@@ -549,29 +557,34 @@
                 <h2 class="text-3xl font-bold mb-4">使用代币铸造福卡，集齐五福获得BNB分红</h2>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div class="stats-card">
-                        <div class="text-blue-300 text-sm mb-1">总分红池</div>
-                        <div class="text-black font-bold text-2xl" id="totalPool">0.0000</div>
+                        <div class="text-blue-300 text-sm mb-1">累计分红规模</div>
+                        <div class="text-black font-bold text-2xl" id="totalPool">--</div>
                         <div class="text-black/60 text-xs">BNB</div>
+                        <div class="text-black/60 text-xs mt-1">已领取日常 + 两池未领取</div>
                     </div>
                     <div class="stats-card">
-                        <div class="text-green-300 text-sm mb-1">已领取分红</div>
-                        <div class="text-black font-bold text-2xl" id="distributed">0.0000</div>
+                        <div class="text-green-300 text-sm mb-1">已领取日常分红</div>
+                        <div class="text-black font-bold text-2xl" id="distributed">--</div>
                         <div class="text-black/60 text-xs">BNB</div>
+                        <div class="text-black/60 text-xs mt-1">历史累计，不含年度领取</div>
                     </div>
                     <div class="stats-card">
-                        <div class="text-yellow-300 text-sm mb-1">未领取分红</div>
-                        <div class="text-black font-bold text-2xl" id="unclaimedDividend">0.0000</div>
+                        <div class="text-yellow-300 text-sm mb-1">总未领取分红</div>
+                        <div class="text-black font-bold text-2xl" id="unclaimedDividend">--</div>
                         <div class="text-black/60 text-xs">BNB</div>
+                        <div class="text-black/60 text-xs mt-1">日常 <span id="dailyPool">--</span> + 年度 <span id="accumulatedPool">--</span> BNB</div>
                     </div>
                     <div class="stats-card">
-                        <div class="text-purple-300 text-sm mb-1">持有者</div>
-                        <div class="text-black font-bold text-2xl" id="holders">0</div>
-                        <div class="text-black/60 text-xs">五福临门</div>
+                        <div class="text-purple-300 text-sm mb-1">五福临门持有者</div>
+                        <div class="text-black font-bold text-2xl" id="holders">--</div>
+                        <div class="text-black/60 text-xs">当前地址数</div>
+                        <div class="text-black/60 text-xs mt-1">链上 holdersCount</div>
                     </div>
                 </div>
                 <div class="text-center text-black/70 text-sm">
-                    💡 总分红池 = 已领取分红 + 未领取分红 · 按权重比例分配
+                    累计分红规模 = 历史已领取日常分红 + 日常未领取 + 年度未领取；总未领取 = 日常池 + 年度池。
                 </div>
+                <p id="dataStatus" class="text-center text-black/70 text-xs mt-2" role="status" aria-live="polite">正在检测钱包与网络，尚未读取链上数据</p>
             </div>
 
             <!-- 开始按钮 -->
@@ -669,8 +682,8 @@
                     <div class="text-8xl mb-6">🎊</div>
                     <h3 class="text-4xl font-bold text-black mb-4">五福临门</h3>
                     <p class="text-xl text-black/80 mb-6">集齐五福（爱国、富强、和谐、友善、敬业）可合成</p>
-                    <div class="text-2xl font-bold text-black mb-4">🎁 享受独家 1% 税收分红！</div>
-                    <div class="text-xl font-bold text-black">🏆 独享BNB分红池按持有数量分配</div>
+                    <div class="text-2xl font-bold text-black mb-4">🎁 五福临门持有者权重为 100</div>
+                    <div class="text-xl font-bold text-black">🏆 日常与年度 BNB 分红均按权重比例领取</div>
                 </div>
             </div>
 
@@ -684,7 +697,7 @@
                 <div class="hongbao p-8 rounded-2xl text-center">
                     <div class="text-5xl mb-4">🏆</div>
                     <h3 class="text-2xl font-bold text-black mb-3">税收分红</h3>
-                    <p class="text-black/80">持有福卡即可享受对应比例税收分红</p>
+                    <p class="text-black/80">持有福卡可按实际权重参与日常与年度 BNB 分红</p>
                 </div>
             </div>
 
@@ -693,20 +706,23 @@
                 <h3 class="text-3xl font-bold text-black mb-6 text-center">🎯 税收分红机制</h3>
                 <div class="grid md:grid-cols-2 gap-6">
                     <div class="bg-white/10 p-6 rounded-xl backdrop-blur-md">
-                        <h4 class="text-xl font-bold text-yellow-300 mb-3">3% 代币交易费</h4>
+                        <h4 class="text-xl font-bold text-yellow-300 mb-3">RewardManager 每次到账分配</h4>
                         <ul class="text-black/90 space-y-2">
-                            <li>• 2% 进入福卡奖励池，每秒释放 0.4%；</li>
-                            <li>• 1% 进入五福临门奖励池</li>
+                            <li>• 40% 进入日常分红池，可按权重领取；</li>
+                            <li>• 40% 进入年度累积池，到达开放时间并完成快照后按权重领取；</li>
+                            <li>• 20% 立即转入 royaltyWallet 做市。</li>
                         </ul>
                     </div>
                     <div class="bg-white/10 p-6 rounded-xl backdrop-blur-md">
-                        <h4 class="text-xl font-bold text-yellow-300 mb-3">额外奖励</h4>
+                        <h4 class="text-xl font-bold text-yellow-300 mb-3">领取权重</h4>
                         <ul class="text-black/90 space-y-2">
-                            <li>• 持有任何福卡，享受对应 0.4% 税收；</li>
-                            <li>• 集齐五福合成，独享 1% 税收分红</li>
+                            <li>• 五种基础卡按实际持有种类计权，每种权重 13，同种多张不重复增加；</li>
+                            <li>• 五福临门持有者权重 100，owner 权重最低 100；</li>
+                            <li>• 万能福本身无权重；领取按个人权重占总权重的比例计算，并非每种固定比例。</li>
                         </ul>
                     </div>
                 </div>
+                <p class="text-black/70 text-sm mt-6 text-center">年度开放时间以链上 accumulationEndTime 为准；默认目标为北京时间 2027/02/05 22:18:00（Unix 时间戳 1801837080）。</p>
             </div>
         </main>
 
@@ -793,17 +809,25 @@
 
     <script src="abis.js"></script>
     <script>
-        // 从abis.js中加载合约地址
-        const rewardManagerAddress = window.contractAddresses.rewardManager;
-        const tokenBurnerAddress = window.contractAddresses.tokenBurner;
-        const fiveBlessingsNFTAddress = window.contractAddresses.fiveBlessingsNFT;
+        // 兼容 abis.js 中的 window 属性和可能的全局别名
+        const configuredContractAddresses = window.contractAddresses ||
+            (typeof contractAddresses !== 'undefined' ? contractAddresses : {});
+        const rewardManagerContractAddress = configuredContractAddresses.rewardManager ||
+            window.rewardManagerAddress ||
+            (typeof rewardManagerAddress !== 'undefined' ? rewardManagerAddress : '') ||
+            window.REWARD_MANAGER_ADDRESS || '';
+        const BSC_CHAIN_ID = 56;
+        const BSC_CHAIN_ID_HEX = '0x38';
+        const BSC_NETWORK_HINT = '请手动切换或添加 BSC 主网：chainId 0x38，RPC https://bsc-dataseed.binance.org，原生代币 BNB，区块浏览器 https://bscscan.com。';
 
-        // Web3实例
-        let web3;
-        let rewardManagerContract;
-        let tokenBurnerContract;
-        let fiveBlessingsNFTContract;
-        let account;
+        let web3 = null;
+        let rewardManagerContract = null;
+        let account = null;
+        let isConnecting = false;
+        let isLoadingData = false;
+        let dataRequestId = 0;
+        let providerListenersRegistered = false;
+        let providerRefreshPending = false;
 
         // 粒子背景效果
         document.addEventListener('DOMContentLoaded', function() {
@@ -911,81 +935,316 @@
             });
         });
 
-        // 初始化Web3
-        async function initWeb3() {
-            if (typeof window.ethereum !== 'undefined') {
-                web3 = new Web3(window.ethereum);
-                try {
-                    // 请求账户访问
-                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-                    account = accounts[0];
-                    
-                    // 初始化合约
-                    rewardManagerContract = new web3.eth.Contract(window.rewardManagerABI, rewardManagerAddress);
-                    tokenBurnerContract = new web3.eth.Contract(window.tokenBurnerABI, tokenBurnerAddress);
-                    fiveBlessingsNFTContract = new web3.eth.Contract(window.fiveBlessingsNFTABI, fiveBlessingsNFTAddress);
-                    
-                    // 更新钱包按钮
-                    updateWalletButton();
-                    
-                    // 加载分红数据
-                    loadFenHongData();
-                } catch (error) {
-                    console.error('初始化Web3失败:', error);
+        function getRewardManagerABI() {
+            return window.rewardManagerABI || window.RewardManagerABI ||
+                (typeof RewardManagerABI !== 'undefined' ? RewardManagerABI : null);
+        }
+
+        function setWalletStatus(message, isError) {
+            const status = document.getElementById('walletStatus');
+            status.textContent = message;
+            status.style.color = isError ? '#dc2626' : '#4b5563';
+        }
+
+        function setDataStatus(message, isError) {
+            const status = document.getElementById('dataStatus');
+            status.textContent = message;
+            status.style.color = isError ? '#b91c1c' : '#4b5563';
+        }
+
+        function resetDashboard(message) {
+            ['totalPool', 'distributed', 'unclaimedDividend', 'dailyPool', 'accumulatedPool', 'holders'].forEach(function(id) {
+                const element = document.getElementById(id);
+                element.textContent = '--';
+                element.removeAttribute('title');
+            });
+            const endTimeElement = document.getElementById('accumulationEndTime');
+            endTimeElement.textContent = '--';
+            endTimeElement.removeAttribute('title');
+            if (message) setDataStatus(message, true);
+        }
+
+        function resetSession(message) {
+            dataRequestId++;
+            isLoadingData = false;
+            web3 = null;
+            rewardManagerContract = null;
+            account = null;
+            resetDashboard(message || '尚未读取链上数据');
+            updateWalletButton();
+        }
+
+        function getErrorMessage(error, fallback) {
+            if (error && error.code === 4001) return '您取消了钱包操作';
+            const message = error && typeof error.message === 'string' ? error.message : '';
+            if (!message) return fallback;
+            return message.length > 220 ? message.substring(0, 220) + '...' : message;
+        }
+
+        async function getCurrentChainId() {
+            const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+            const parsedChainId = Number(chainId);
+            if (!Number.isInteger(parsedChainId) || parsedChainId <= 0) {
+                throw new Error('钱包返回了无效的 chainId');
+            }
+            return parsedChainId;
+        }
+
+        // 每次连接都先校验并尽量切换到 BSC 主网，失败时不得保留可用状态
+        async function ensureBscNetwork() {
+            const currentChainId = await getCurrentChainId();
+            if (currentChainId === BSC_CHAIN_ID) return;
+
+            resetSession('当前不是 BSC 主网，已停止加载链上数据');
+            setWalletStatus('当前网络 chainId ' + currentChainId + '，需要 BSC 主网 chainId 56，正在请求切换...', true);
+
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: BSC_CHAIN_ID_HEX }]
+                });
+            } catch (switchError) {
+                if (switchError && switchError.code === 4001) {
+                    throw new Error('您取消了切换到 BSC 主网（chainId 56）。' + BSC_NETWORK_HINT);
                 }
-            } else {
-                console.log('请安装MetaMask等Web3钱包插件');
+
+                const switchMessage = switchError && switchError.message ? switchError.message : '';
+                const needsAddNetwork = (switchError && switchError.code === 4902) ||
+                    /unrecognized|not added|not been added|does not exist/i.test(switchMessage);
+                if (!needsAddNetwork) {
+                    throw new Error('自动切换到 BSC 主网失败。' + BSC_NETWORK_HINT);
+                }
+
+                try {
+                    await window.ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: BSC_CHAIN_ID_HEX,
+                            chainName: 'BNB Smart Chain Mainnet',
+                            nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+                            rpcUrls: ['https://bsc-dataseed.binance.org'],
+                            blockExplorerUrls: ['https://bscscan.com']
+                        }]
+                    });
+                } catch (addError) {
+                    if (addError && addError.code === 4001) {
+                        throw new Error('您取消了添加 BSC 主网。' + BSC_NETWORK_HINT);
+                    }
+                    throw new Error('添加 BSC 主网失败。' + BSC_NETWORK_HINT);
+                }
+
+                if (await getCurrentChainId() !== BSC_CHAIN_ID) {
+                    await window.ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: BSC_CHAIN_ID_HEX }]
+                    });
+                }
+            }
+
+            if (await getCurrentChainId() !== BSC_CHAIN_ID) {
+                throw new Error('网络仍未切换到 BSC 主网（chainId 56）。' + BSC_NETWORK_HINT);
             }
         }
 
-        // 更新钱包按钮
+        function setupProviderListeners() {
+            if (providerListenersRegistered || !window.ethereum || typeof window.ethereum.on !== 'function') return;
+            providerListenersRegistered = true;
+
+            window.ethereum.on('chainChanged', refreshProviderState);
+            window.ethereum.on('accountsChanged', refreshProviderState);
+        }
+
+        function refreshProviderState() {
+            if (isConnecting) {
+                providerRefreshPending = true;
+                return;
+            }
+            initWeb3(false);
+        }
+
+        // requestAccounts 仅在用户点击按钮时为 true，页面加载时只恢复已授权账户
+        async function initWeb3(requestAccounts) {
+            if (isConnecting) return;
+            if (!window.ethereum) {
+                resetSession('未检测到 Web3 钱包，链上数据为空。请安装 MetaMask 等支持 BSC 的钱包后重试');
+                setWalletStatus('未检测到 Web3 钱包，请安装 MetaMask 等钱包插件', true);
+                return;
+            }
+
+            isConnecting = true;
+            updateWalletButton();
+            setupProviderListeners();
+            setWalletStatus('正在检查 BSC 主网（chainId 56）...', false);
+
+            try {
+                await ensureBscNetwork();
+                if (typeof Web3 === 'undefined') throw new Error('Web3.js 加载失败，请刷新页面重试');
+
+                const abi = getRewardManagerABI();
+                if (!Array.isArray(abi) || !rewardManagerContractAddress) {
+                    throw new Error('RewardManager ABI 或合约地址未配置');
+                }
+
+                const nextWeb3 = new Web3(window.ethereum);
+                if (!nextWeb3.utils.isAddress(rewardManagerContractAddress)) {
+                    throw new Error('RewardManager 合约地址无效');
+                }
+
+                const accounts = await window.ethereum.request({
+                    method: requestAccounts ? 'eth_requestAccounts' : 'eth_accounts'
+                });
+                if (requestAccounts && (!accounts || accounts.length === 0)) {
+                    throw new Error('钱包未授权任何账户');
+                }
+                if (await getCurrentChainId() !== BSC_CHAIN_ID) {
+                    throw new Error('连接期间网络发生变化，请重新连接并切换到 BSC 主网');
+                }
+
+                const nextRewardManagerContract = new nextWeb3.eth.Contract(abi, rewardManagerContractAddress);
+                dataRequestId++;
+                isLoadingData = false;
+                web3 = nextWeb3;
+                rewardManagerContract = nextRewardManagerContract;
+                account = accounts && accounts.length > 0 ? accounts[0] : null;
+                updateWalletButton();
+                setWalletStatus(account
+                    ? '已连接 BSC 主网：' + account
+                    : 'BSC 主网已就绪，尚未连接钱包；点击“连接钱包”授权账户', false);
+
+                await loadFenHongData();
+            } catch (error) {
+                console.error('初始化 Web3 失败:', error);
+                resetSession('连接或网络校验未完成，链上数据未加载');
+                setWalletStatus('连接失败：' + getErrorMessage(error, '请检查钱包和网络后重试'), true);
+            } finally {
+                isConnecting = false;
+                updateWalletButton();
+                if (providerRefreshPending) {
+                    providerRefreshPending = false;
+                    initWeb3(false);
+                }
+            }
+        }
+
         function updateWalletButton() {
             const walletBtn = document.getElementById('walletBtn');
-            if (account) {
-                const shortAddress = account.substring(0, 4) + '...' + account.substring(account.length - 4);
-                walletBtn.textContent = shortAddress;
+            walletBtn.disabled = isConnecting || !window.ethereum;
+            walletBtn.style.background = '';
+            walletBtn.removeAttribute('title');
+
+            if (isConnecting) {
+                walletBtn.textContent = '处理中...';
+            } else if (account) {
+                walletBtn.textContent = account.substring(0, 6) + '...' + account.substring(account.length - 4);
                 walletBtn.style.background = 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)';
+                walletBtn.title = account + '（点击重新校验网络并刷新）';
+            } else {
+                walletBtn.textContent = window.ethereum ? '连接钱包' : '未检测到钱包';
             }
         }
 
-        // 加载分红数据
-        async function loadFenHongData() {
-            if (!rewardManagerContract) return;
-            
-            try {
-                // 由于RewardManager合约中没有分红相关函数，暂时使用默认值
-                // 实际项目中需要根据合约实现来调整
-                const dividendPool = '0';
-                const totalDistributed = '0';
-                const totalPool = '0';
-                const holdersCount = '0';
-                
-                // 转换为BNB单位（假设合约中存储的是wei）
-                const toBNB = (value) => (Number(value) / 1e18).toFixed(4);
-                
-                // 更新页面数据
-                document.getElementById('totalPool').textContent = toBNB(totalPool);
-                document.getElementById('distributed').textContent = toBNB(totalDistributed);
-                document.getElementById('unclaimedDividend').textContent = toBNB(dividendPool);
-                document.getElementById('holders').textContent = holdersCount;
-            } catch (error) {
-                console.error('获取分红数据失败:', error);
-                // 默认显示0
-                document.getElementById('totalPool').textContent = '0.0000';
-                document.getElementById('distributed').textContent = '0.0000';
-                document.getElementById('unclaimedDividend').textContent = '0.0000';
-                document.getElementById('holders').textContent = '0';
-            }
+        function toUintString(value) {
+            if (value === null || typeof value === 'undefined') throw new Error('合约返回了空数值');
+            const normalized = BigInt(value.toString());
+            if (normalized < 0n) throw new Error('合约返回了负数');
+            return normalized.toString();
         }
 
-        // Web3钱包连接功能
-        document.addEventListener('DOMContentLoaded', function() {
-            const walletBtn = document.getElementById('walletBtn');
-            
-            walletBtn.addEventListener('click', function() {
-                initWeb3();
+        // 用 BigInt 在 wei 精度上四舍五入到 4 位 BNB，避免 Number 精度损失
+        function formatBNB(wei) {
+            const value = BigInt(toUintString(wei));
+            const displayScale = 100000000000000n;
+            const rounded = (value + 50000000000000n) / displayScale;
+            const integerPart = rounded / 10000n;
+            const decimalPart = (rounded % 10000n).toString().padStart(4, '0');
+            return integerPart.toString() + '.' + decimalPart;
+        }
+
+        function setAmount(id, wei) {
+            const normalizedWei = toUintString(wei);
+            const element = document.getElementById(id);
+            element.textContent = formatBNB(normalizedWei);
+            element.title = normalizedWei + ' wei';
+        }
+
+        function formatBeijingTime(seconds) {
+            const timestamp = toUintString(seconds);
+            if (timestamp === '0') return '未设置';
+            const milliseconds = BigInt(timestamp) * 1000n;
+            if (milliseconds > 8640000000000000n) throw new Error('年度开放时间超出可显示范围');
+
+            const parts = new Intl.DateTimeFormat('zh-CN', {
+                timeZone: 'Asia/Shanghai',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23'
+            }).formatToParts(new Date(Number(milliseconds)));
+            const values = {};
+            parts.forEach(function(part) {
+                if (part.type !== 'literal') values[part.type] = part.value;
             });
-        });
+            return values.year + '/' + values.month + '/' + values.day + ' ' +
+                values.hour + ':' + values.minute + ':' + values.second;
+        }
+
+        // 所有金额和持有者数据均来自 RewardManager 的真实链上 view
+        async function loadFenHongData() {
+            if (!rewardManagerContract || !web3 || !window.ethereum || isLoadingData) return;
+
+            const requestId = ++dataRequestId;
+            const contract = rewardManagerContract;
+            isLoadingData = true;
+            setDataStatus('正在从 BSC 主网 RewardManager 读取链上数据...', false);
+
+            try {
+                const chainId = await getCurrentChainId();
+                if (chainId !== BSC_CHAIN_ID) {
+                    if (requestId === dataRequestId) {
+                        resetSession('当前不是 BSC 主网，已清空其他网络的数据');
+                        setWalletStatus('当前网络 chainId ' + chainId + '，请点击“连接钱包”切换到 BSC 主网（chainId 56）', true);
+                    }
+                    return;
+                }
+
+                const result = await Promise.all([
+                    contract.methods.dividendPool().call(),
+                    contract.methods.accumulatedPool().call(),
+                    contract.methods.totalDistributed().call(),
+                    contract.methods.holdersCount().call(),
+                    contract.methods.accumulationEndTime().call()
+                ]);
+                if (requestId !== dataRequestId || contract !== rewardManagerContract) return;
+
+                const dividendPoolWei = toUintString(result[0]);
+                const accumulatedPoolWei = toUintString(result[1]);
+                const totalDistributedWei = toUintString(result[2]);
+                const holdersCount = toUintString(result[3]);
+                const unclaimedWei = (BigInt(dividendPoolWei) + BigInt(accumulatedPoolWei)).toString();
+                const totalPoolWei = (BigInt(totalDistributedWei) + BigInt(unclaimedWei)).toString();
+
+                setAmount('dailyPool', dividendPoolWei);
+                setAmount('accumulatedPool', accumulatedPoolWei);
+                setAmount('distributed', totalDistributedWei);
+                setAmount('unclaimedDividend', unclaimedWei);
+                setAmount('totalPool', totalPoolWei);
+                document.getElementById('holders').textContent = holdersCount;
+
+                const endTimeElement = document.getElementById('accumulationEndTime');
+                endTimeElement.textContent = formatBeijingTime(result[4]);
+                endTimeElement.title = '链上 accumulationEndTime：' + toUintString(result[4]);
+                setDataStatus('已同步 BSC 主网 RewardManager 链上数据；金额显示保留 4 位小数，悬停可查看精确 wei 值', false);
+            } catch (error) {
+                if (requestId !== dataRequestId) return;
+                console.error('获取分红数据失败:', error);
+                resetDashboard('链上数据读取失败：' + getErrorMessage(error, '请检查钱包 RPC 与合约状态后重试'));
+            } finally {
+                if (requestId === dataRequestId) isLoadingData = false;
+            }
+        }
 
         // 滚动动画效果
         document.addEventListener('scroll', function() {
@@ -998,48 +1257,6 @@
                 }
             });
         });
-
-        // 初始化倒计时
-        function initCountdown() {
-            updateCountdown();
-            setInterval(updateCountdown, 1000);
-        }
-
-        // 更新倒计时
-        function updateCountdown() {
-            const now = new Date();
-            const minutes = now.getMinutes();
-            const seconds = now.getSeconds();
-            
-            let targetMinutes;
-            if (minutes < 30) {
-                targetMinutes = 30;
-            } else {
-                targetMinutes = 60;
-            }
-            
-            let minutesLeft = targetMinutes - minutes;
-            let secondsLeft = 60 - seconds;
-            
-            if (secondsLeft === 60) {
-                secondsLeft = 0;
-                minutesLeft++;
-            }
-            
-            if (minutesLeft > 0) {
-                minutesLeft--;
-            }
-            
-            const totalSecondsLeft = minutesLeft * 60 + secondsLeft;
-            
-            const formattedMinutes = String(minutesLeft).padStart(2, '0');
-            const formattedSeconds = String(secondsLeft).padStart(2, '0');
-            
-            const countdownElement = document.getElementById('countdown');
-            if (countdownElement) {
-                countdownElement.textContent = `下次分红: ${formattedMinutes}:${formattedSeconds}`;
-            }
-        }
 
         // 复制到剪贴板函数
         function copyToClipboard(text, element) {
@@ -1063,16 +1280,20 @@
                 });
         }
 
-        // 页面加载时初始化
+        // 页面加载时恢复已授权连接，不主动弹出账户授权请求
         document.addEventListener('DOMContentLoaded', function() {
-            // 尝试自动连接钱包
-            initWeb3();
-            
-            // 初始化倒计时
-            initCountdown();
-            
-            // 定期更新数据
-            setInterval(loadFenHongData, 30000); // 每30秒更新一次
+            const walletBtn = document.getElementById('walletBtn');
+            walletBtn.addEventListener('click', function() {
+                initWeb3(true);
+            });
+
+            updateWalletButton();
+            initWeb3(false);
+
+            // 仅在合约已在 BSC 主网初始化后定时刷新
+            setInterval(function() {
+                if (rewardManagerContract && !isConnecting) loadFenHongData();
+            }, 30000);
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>

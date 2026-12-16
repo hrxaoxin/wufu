@@ -23,43 +23,48 @@ window.tokenABI = [
 
 // RewardManager合约ABI
 window.rewardManagerABI = [
-	{
-		"inputs": [],
-		"stateMutability": "nonpayable",
-		"type": "constructor"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "target",
-				"type": "address"
-			}
-		],
-		"name": "AddressEmptyCode",
-		"type": "error"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "implementation",
-				"type": "address"
-			}
-		],
-		"name": "ERC1967InvalidImplementation",
-		"type": "error"
-	},
-	{
-		"inputs": [],
-		"name": "ERC1967NonPayable",
-		"type": "error"
-	},
-	{
-		"inputs": [],
-		"name": "FailedCall",
-		"type": "error"
-	},
+		{
+			"inputs": [],
+			"stateMutability": "nonpayable",
+			"type": "constructor"
+		},
+		{"inputs":[],"name":"EnforcedPause","type":"error"},
+		{"inputs":[],"name":"ExpectedPause","type":"error"},
+		{"inputs":[],"name":"FailedInnerCall","type":"error"},
+		{"inputs":[],"name":"ReentrancyGuardReentrantCall","type":"error"},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"uint256","name":"round","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"amt","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"ts","type":"uint256"}],"name":"AccumulatedDividendClaimed","type":"event"},
+		{"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"oldTime","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"newTime","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"ts","type":"uint256"}],"name":"AccumulationEndTimeUpdated","type":"event"},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"round","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"amount","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"totalWeight","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"ts","type":"uint256"}],"name":"AccumulationFinalized","type":"event"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"accumulatedPrecisionAcc","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"roundWeightSnapshot","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"roundWeightSnapshotRound","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{
+			"inputs": [
+				{
+					"internalType": "address",
+					"name": "target",
+					"type": "address"
+				}
+			],
+			"name": "AddressEmptyCode",
+			"type": "error"
+		},
+		{
+			"inputs": [
+				{
+					"internalType": "address",
+					"name": "implementation",
+					"type": "address"
+				}
+			],
+			"name": "ERC1967InvalidImplementation",
+			"type": "error"
+		},
+		{
+			"inputs": [],
+			"name": "ERC1967NonPayable",
+			"type": "error"
+		},
 	{
 		"inputs": [],
 		"name": "InvalidInitialization",
@@ -171,30 +176,20 @@ window.rewardManagerABI = [
 		"type": "event"
 	},
 	{
-		"anonymous": false,
-		"inputs": [
-			{
-				"indexed": false,
-				"internalType": "uint256",
-				"name": "amt",
-				"type": "uint256"
-			},
-			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "sender",
-				"type": "address"
-			},
-			{
-				"indexed": false,
-				"internalType": "uint256",
-				"name": "ts",
-				"type": "uint256"
-			}
-		],
-		"name": "DividendDeposited",
-		"type": "event"
-	},
+			"anonymous": false,
+			"inputs": [
+				{"indexed": false, "internalType": "uint256", "name": "amt", "type": "uint256"},
+				{"indexed": false, "internalType": "uint256", "name": "dailyShare", "type": "uint256"},
+				{"indexed": false, "internalType": "uint256", "name": "accumShare", "type": "uint256"},
+				{"indexed": true, "internalType": "address", "name": "sender", "type": "address"},
+				{"indexed": false, "internalType": "uint256", "name": "ts", "type": "uint256"}
+			],
+			"name": "DividendDeposited",
+			"type": "event"
+		},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"wallet","type":"address"},{"indexed":false,"internalType":"uint256","name":"amount","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"timestamp","type":"uint256"}],"name":"RoyaltySent","type":"event"},
+		{"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"oldFee","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"newFee","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"timestamp","type":"uint256"}],"name":"RoyaltyFeeUpdated","type":"event"},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"account","type":"address"},{"indexed":false,"internalType":"bool","name":"excluded","type":"bool"},{"indexed":false,"internalType":"uint256","name":"timestamp","type":"uint256"}],"name":"RewardExclusionUpdated","type":"event"},
 	{
 		"anonymous": false,
 		"inputs": [
@@ -237,31 +232,6 @@ window.rewardManagerABI = [
 			}
 		],
 		"name": "ExtraFundsWithdrawn",
-		"type": "event"
-	},
-	{
-		"anonymous": false,
-		"inputs": [
-			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "owner",
-				"type": "address"
-			},
-			{
-				"indexed": false,
-				"internalType": "uint256",
-				"name": "amount",
-				"type": "uint256"
-			},
-			{
-				"indexed": false,
-				"internalType": "uint256",
-				"name": "timestamp",
-				"type": "uint256"
-			}
-		],
-		"name": "FullFundsWithdrawn",
 		"type": "event"
 	},
 	{
@@ -1596,13 +1566,15 @@ window.rewardManagerABI = [
 		"stateMutability": "view",
 		"type": "function"
 	},
-	{
-		"inputs": [],
-		"name": "withdrawAllFunds",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
+	{"inputs":[],"name":"initializeV4","outputs":[],"stateMutability":"nonpayable","type":"function"},
+		{"inputs":[{"internalType":"address","name":"account","type":"address"},{"internalType":"bool","name":"excluded","type":"bool"}],"name":"setRewardExcluded","outputs":[],"stateMutability":"nonpayable","type":"function"},
+		{"inputs":[],"name":"DEFAULT_ACCUMULATION_END_TIME","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[],"name":"dailyRewardPerWeight","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[],"name":"dailyRewardRemainder","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"userDailyRewardPerWeightPaid","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"dailyDividendCredit","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[],"name":"dailyAccountingInitialized","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"rewardExcluded","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
 	{
 		"inputs": [],
 		"name": "withdrawExtraFunds",
@@ -2513,6 +2485,9 @@ window.tokenBurnerABI = [
 ];
 
 window.fiveBlessingsNFTABI = [
+		{"inputs":[],"name":"FailedInnerCall","type":"error"},
+		{"inputs":[],"name":"ReentrancyGuardReentrantCall","type":"error"},
+		{"inputs":[{"internalType":"uint256","name":"tokenId","type":"uint256"}],"name":"testTokenURI","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},
 	{
 		"inputs": [
 			{
@@ -2692,21 +2667,16 @@ window.fiveBlessingsNFTABI = [
 		"type": "error"
 	},
 	{
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "tokenId",
-				"type": "uint256"
-			}
-		],
-		"name": "ERC721NonexistentToken",
-		"type": "error"
-	},
-	{
-		"inputs": [],
-		"name": "FailedCall",
-		"type": "error"
-	},
+			"inputs": [
+				{
+					"internalType": "uint256",
+					"name": "tokenId",
+					"type": "uint256"
+				}
+			],
+			"name": "ERC721NonexistentToken",
+			"type": "error"
+		},
 	{
 		"inputs": [],
 		"name": "InvalidInitialization",
@@ -2874,19 +2844,14 @@ window.fiveBlessingsNFTABI = [
 		"name": "Initialized",
 		"type": "event"
 	},
-	{
-		"inputs": [],
-		"name": "mint",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
-			}
-		],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
+	{"inputs":[{"internalType":"bytes32","name":"commitment","type":"bytes32"}],"name":"commitMint","outputs":[],"stateMutability":"nonpayable","type":"function"},
+		{"inputs":[{"internalType":"bytes32","name":"secret","type":"bytes32"}],"name":"revealMint","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+		{"inputs":[],"name":"cancelExpiredMintCommitment","outputs":[],"stateMutability":"nonpayable","type":"function"},
+		{"inputs":[],"name":"MINT_REVEAL_WINDOW","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"mintCommitments","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
+		{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"mintCommitmentBlocks","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"uint256","name":"commitBlock","type":"uint256"},{"indexed":false,"internalType":"uint64","name":"timestamp","type":"uint64"}],"name":"MintCommitted","type":"event"},
+		{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"uint256","name":"commitBlock","type":"uint256"},{"indexed":false,"internalType":"uint64","name":"timestamp","type":"uint64"}],"name":"MintCommitmentCancelled","type":"event"},
 	{
 		"inputs": [
 			{
@@ -3677,43 +3642,42 @@ window.fiveBlessingsNFTABI = [
 
 // NFTTrading合约ABI
 window.NFTTradingABI = [
-	{
-		"inputs": [],
-		"stateMutability": "nonpayable",
-		"type": "constructor"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "target",
-				"type": "address"
-			}
-		],
-		"name": "AddressEmptyCode",
-		"type": "error"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "implementation",
-				"type": "address"
-			}
-		],
-		"name": "ERC1967InvalidImplementation",
-		"type": "error"
-	},
-	{
-		"inputs": [],
-		"name": "ERC1967NonPayable",
-		"type": "error"
-	},
-	{
-		"inputs": [],
-		"name": "FailedCall",
-		"type": "error"
-	},
+		{
+			"inputs": [],
+			"stateMutability": "nonpayable",
+			"type": "constructor"
+		},
+		{"inputs":[],"name":"EnforcedPause","type":"error"},
+		{"inputs":[],"name":"ExpectedPause","type":"error"},
+		{"inputs":[],"name":"FailedInnerCall","type":"error"},
+		{"inputs":[],"name":"ReentrancyGuardReentrantCall","type":"error"},
+		{
+			"inputs": [
+				{
+					"internalType": "address",
+					"name": "target",
+					"type": "address"
+				}
+			],
+			"name": "AddressEmptyCode",
+			"type": "error"
+		},
+		{
+			"inputs": [
+				{
+					"internalType": "address",
+					"name": "implementation",
+					"type": "address"
+				}
+			],
+			"name": "ERC1967InvalidImplementation",
+			"type": "error"
+		},
+		{
+			"inputs": [],
+			"name": "ERC1967NonPayable",
+			"type": "error"
+		},
 	{
 		"inputs": [],
 		"name": "InvalidInitialization",
@@ -4286,19 +4250,6 @@ window.NFTTradingABI = [
 	},
 	{
 		"inputs": [],
-		"name": "FEE_PERCENTAGE",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	{
-		"inputs": [],
 		"name": "MAX_BATCH_LISTINGS",
 		"outputs": [
 			{
@@ -4743,19 +4694,6 @@ window.NFTTradingABI = [
 		"name": "initialize",
 		"outputs": [],
 		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [],
-		"name": "isProxy",
-		"outputs": [
-			{
-				"internalType": "bool",
-				"name": "",
-				"type": "bool"
-			}
-		],
-		"stateMutability": "view",
 		"type": "function"
 	},
 	{
