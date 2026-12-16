@@ -336,18 +336,17 @@
         async function refreshAccountData() {
             if (!accounts.length) return;
             const account = accounts[0];
-            const [balance, required, decimals, allowance, remaining, commitBlock, commitment, blockNumber] = await Promise.all([
+            const [balance, burnInfo, allowance, remaining, commitBlock, commitment, blockNumber] = await Promise.all([
                 tokenContract.methods.balanceOf(account).call(),
-                tokenBurnerContract.methods.BURN_AMOUNT().call(),
-                tokenBurnerContract.methods.tokenDecimals().call(),
+                tokenBurnerContract.methods.currentBurnAmount().call(),
                 tokenContract.methods.allowance(account, tokenBurnerAddress).call(),
                 tokenBurnerContract.methods.getBurnCount(account).call(),
                 fiveBlessingsNFTContract.methods.mintCommitmentBlocks(account).call(),
                 fiveBlessingsNFTContract.methods.mintCommitments(account).call(),
                 web3.eth.getBlockNumber()
             ]);
-            burnAmount = required.toString();
-            tokenDecimals = Number(decimals);
+            burnAmount = burnInfo.burnAmount.toString();
+            tokenDecimals = Number(burnInfo.decimals);
             currentCommitBlock = BigInt(commitBlock.toString());
             currentCommitment = commitment;
             document.getElementById('tokenBalance').textContent = formatUnits(balance, tokenDecimals);
@@ -426,7 +425,7 @@
 
         approveToken.addEventListener('click', () => runAction(approveToken, async () => {
             const account = accounts[0];
-            const required = BigInt(await tokenBurnerContract.methods.BURN_AMOUNT().call());
+            const required = BigInt((await tokenBurnerContract.methods.currentBurnAmount().call()).burnAmount);
             const balance = BigInt(await tokenContract.methods.balanceOf(account).call());
             if (required <= 0n) throw new Error('合约销毁数量配置异常');
             if (balance < required) throw new Error('代币余额不足，无法销毁一次所需数量');
@@ -441,7 +440,7 @@
 
         burnTokenBtn.addEventListener('click', () => runAction(burnTokenBtn, async () => {
             const account = accounts[0];
-            const required = BigInt(await tokenBurnerContract.methods.BURN_AMOUNT().call());
+            const required = BigInt((await tokenBurnerContract.methods.currentBurnAmount().call()).burnAmount);
             const [balance, allowance] = await Promise.all([
                 tokenContract.methods.balanceOf(account).call(),
                 tokenContract.methods.allowance(account, tokenBurnerAddress).call()
