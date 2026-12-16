@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>铸造福卡 - 集五福活动</title>
-    <link rel="icon" href="images/fu-cards/wufulinmen.png" type="image/png">
+    <link rel="icon" href="https://hrxaoxin.github.io/wufu/images/fu-cards/wufulinmen.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
@@ -515,12 +515,12 @@
         function displayCardInfo(values) {
             const cardType = Number(values.cardType);
             const data = {
-                0: { name: '爱国福', probability: '随机铸造概率：24%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeicmdlx35rjx7slj3ncmjynxzmwllkvujvcrqmdiynmijpkvnc734q', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
-                1: { name: '富强福', probability: '随机铸造概率：24%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeihkbyl6zlkx5vxxu366gwa5gpnd45twwlooczyolannp5ewcxaoja', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
-                2: { name: '和谐福', probability: '随机铸造概率：24%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeifsojdpnspewquotpvbwhkfq6n5celzjtsyulbaecczkwm4y25yji', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
-                3: { name: '友善福', probability: '随机铸造概率：24%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeiekctcxtyaews5udiumrogwxjdxkughjnhbycemgxvgpzhwhi564u', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
-                4: { name: '敬业福', probability: '随机铸造概率：3%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeibcse6fzqol32qrwlmsl7cz4ujhi7ctrxavfywzzqjgdvxla62m4e', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
-                5: { name: '万能福', probability: '随机铸造概率：1%', image: 'https://gold-fascinating-ermine-925.mypinata.cloud/ipfs/bafybeig7ztsaeiddwpgjivwe7la6zxsck5q7hbael32thq4pw6amylxpgi', description: '合成时可替代缺失的基础卡；万能福本身不提供分红权重。' }
+                0: { name: '爱国福', probability: '随机铸造概率：24%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/aiguo.png', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
+                1: { name: '富强福', probability: '随机铸造概率：24%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/fuqiang.png', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
+                2: { name: '和谐福', probability: '随机铸造概率：24%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/hexie.png', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
+                3: { name: '友善福', probability: '随机铸造概率：24%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/youshan.png', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
+                4: { name: '敬业福', probability: '随机铸造概率：3%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/jingye.png', description: '持有该基础卡期间，每一种基础卡提供 13 权重；实际分红按权重结算。' },
+                5: { name: '万能福', probability: '随机铸造概率：1%', image: 'https://hrxaoxin.github.io/wufu/images/fu-cards/wanneng.png', description: '合成时可替代缺失的基础卡；万能福本身不提供分红权重。' }
             }[cardType] || { name: '未知福卡', probability: '', image: '', description: '' };
             document.getElementById('cardTokenId').textContent = `NFT #${values.cardId}`;
             document.getElementById('cardImage').querySelector('img').src = data.image;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>集五福活动 - Five Blessings Collection</title>
     <meta name="description" content="使用代币铸造福卡NFT，集齐五福获得BNB分红">
-    <link rel="icon" href="images/fu-cards/wufulinmen.png" type="image/png">
+    <link rel="icon" href="https://hrxaoxin.github.io/wufu/images/fu-cards/wufulinmen.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/web3@1.7.3/dist/web3.min.js"></script>
@@ -540,10 +540,6 @@
                     </div>
                     <h1 class="text-2xl font-bold text-gray-800">集五福</h1>
                 </div>
-                <!-- 年度累积分红开放时间 -->
-                <div id="annualOpenTime" class="text-sm md:text-base font-bold text-orange-600 bg-white/90 px-4 py-2 rounded-full shadow-md text-center">
-                    年度开放（北京时间）：<span id="accumulationEndTime">--</span>
-                </div>
                 <!-- 右侧钱包按钮 -->
                 <button id="walletBtn" class="wallet-button">连接钱包</button>
             </div>
@@ -606,7 +602,7 @@
                 <div class="fu-card-showcase">
                     <div class="fu-card bg-gradient-to-br from-red-500 to-red-600">
                         <div class="card-image">
-                            <img src="images/fu-cards/aiguo.png" alt="爱国福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/aiguo.png" alt="爱国福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>爱国福</h3>
                     </div>
@@ -616,7 +612,7 @@
                 <div class="fu-card-showcase">
                     <div class="fu-card bg-gradient-to-br from-yellow-500 to-orange-500">
                         <div class="card-image">
-                            <img src="images/fu-cards/fuqiang.png" alt="富强福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/fuqiang.png" alt="富强福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>富强福</h3>
                     </div>
@@ -626,7 +622,7 @@
                 <div class="fu-card-showcase">
                     <div class="fu-card bg-gradient-to-br from-green-500 to-emerald-600">
                         <div class="card-image">
-                            <img src="images/fu-cards/hexie.png" alt="和谐福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/hexie.png" alt="和谐福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>和谐福</h3>
                     </div>
@@ -636,7 +632,7 @@
                 <div class="fu-card-showcase">
                     <div class="fu-card bg-gradient-to-br from-blue-500 to-blue-600">
                         <div class="card-image">
-                            <img src="images/fu-cards/youshan.png" alt="友善福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/youshan.png" alt="友善福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>友善福</h3>
                     </div>
@@ -647,7 +643,7 @@
                     <div class="rare-badge">⚡ 稀有</div>
                     <div class="fu-card bg-gradient-to-br from-purple-500 to-pink-500">
                         <div class="card-image">
-                            <img src="images/fu-cards/jingye.png" alt="敬业福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/jingye.png" alt="敬业福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>敬业福</h3>
                     </div>
@@ -658,7 +654,7 @@
                     <div class="rare-badge">⚡ 超稀有</div>
                     <div class="fu-card bg-gradient-to-br from-teal-500 to-cyan-500">
                         <div class="card-image">
-                            <img src="images/fu-cards/wanneng.png" alt="万能福" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/wanneng.png" alt="万能福" fetchpriority="high" decoding="async">
                         </div>
                         <h3>万能福</h3>
                     </div>
@@ -669,7 +665,7 @@
                     <div class="rare-badge">🎊 终极</div>
                     <div class="fu-card bg-gradient-to-br from-yellow-400 to-yellow-600">
                         <div class="card-image">
-                            <img src="images/fu-cards/wufulinmen.png" alt="五福临门" fetchpriority="high" decoding="async">
+                            <img src="https://hrxaoxin.github.io/wufu/images/fu-cards/wufulinmen.png" alt="五福临门" fetchpriority="high" decoding="async">
                         </div>
                         <h3>五福临门</h3>
                     </div>
@@ -722,7 +718,7 @@
                         </ul>
                     </div>
                 </div>
-                <p class="text-black/70 text-sm mt-6 text-center">年度开放时间以链上 accumulationEndTime 为准；默认目标为北京时间 2027/02/05 22:18:00（Unix 时间戳 1801837080）。</p>
+                <p class="text-black/70 text-sm mt-6 text-center">日常分红按权重实时累计、随时领取；年度累积池在开放时间完成快照后按权重领取（以链上 accumulationEndTime 为准）。</p>
             </div>
         </main>
 
@@ -958,9 +954,6 @@
                 element.textContent = '--';
                 element.removeAttribute('title');
             });
-            const endTimeElement = document.getElementById('accumulationEndTime');
-            endTimeElement.textContent = '--';
-            endTimeElement.removeAttribute('title');
             if (message) setDataStatus(message, true);
         }
 
@@ -1167,30 +1160,6 @@
             element.title = normalizedWei + ' wei';
         }
 
-        function formatBeijingTime(seconds) {
-            const timestamp = toUintString(seconds);
-            if (timestamp === '0') return '未设置';
-            const milliseconds = BigInt(timestamp) * 1000n;
-            if (milliseconds > 8640000000000000n) throw new Error('年度开放时间超出可显示范围');
-
-            const parts = new Intl.DateTimeFormat('zh-CN', {
-                timeZone: 'Asia/Shanghai',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hourCycle: 'h23'
-            }).formatToParts(new Date(Number(milliseconds)));
-            const values = {};
-            parts.forEach(function(part) {
-                if (part.type !== 'literal') values[part.type] = part.value;
-            });
-            return values.year + '/' + values.month + '/' + values.day + ' ' +
-                values.hour + ':' + values.minute + ':' + values.second;
-        }
-
         // 所有金额和持有者数据均来自 RewardManager 的真实链上 view
         async function loadFenHongData() {
             if (!rewardManagerContract || !web3 || !window.ethereum || isLoadingData) return;
@@ -1214,8 +1183,7 @@
                     contract.methods.dividendPool().call(),
                     contract.methods.accumulatedPool().call(),
                     contract.methods.totalDistributed().call(),
-                    contract.methods.holdersCount().call(),
-                    contract.methods.accumulationEndTime().call()
+                    contract.methods.holdersCount().call()
                 ]);
                 if (requestId !== dataRequestId || contract !== rewardManagerContract) return;
 
@@ -1233,9 +1201,6 @@
                 setAmount('totalPool', totalPoolWei);
                 document.getElementById('holders').textContent = holdersCount;
 
-                const endTimeElement = document.getElementById('accumulationEndTime');
-                endTimeElement.textContent = formatBeijingTime(result[4]);
-                endTimeElement.title = '链上 accumulationEndTime：' + toUintString(result[4]);
                 setDataStatus('已同步 BSC 主网 RewardManager 链上数据；金额显示保留 4 位小数，悬停可查看精确 wei 值', false);
             } catch (error) {
                 if (requestId !== dataRequestId) return;

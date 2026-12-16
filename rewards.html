@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>任务 - 集五福活动</title>
-    <link rel="icon" href="images/fu-cards/wufulinmen.png" type="image/png">
+    <link rel="icon" href="https://hrxaoxin.github.io/wufu/images/fu-cards/wufulinmen.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
@@ -593,7 +593,7 @@
 
             claimDailyBtn.disabled = transactionBusy || !canRead || !hasDaily;
             claimAccumulatedBtn.disabled = transactionBusy || !canRead || (!hasAccumulated && !accumulationCanFinalize);
-            claimAllBtn.disabled = transactionBusy || !canRead || (!hasDaily && !hasAccumulated);
+            claimAllBtn.disabled = transactionBusy || !canRead || (!hasDaily && !hasAccumulated && !accumulationCanFinalize);
             refreshRewardBtn.disabled = transactionBusy;
             refreshAccumulatedBtn.disabled = transactionBusy;
             refreshWallet.disabled = transactionBusy;
@@ -878,19 +878,23 @@
             const account = accounts[0];
             const contractInstance = rewardManagerContract;
             try {
-                const [pool, endTime, round, finalized, claimable] = await Promise.all([
+                const [pool, endTime, round, finalized, claimable, latestBlock] = await Promise.all([
                     contractInstance.methods.accumulatedPool().call(),
                     contractInstance.methods.accumulationEndTime().call(),
                     contractInstance.methods.accumulationRound().call(),
                     contractInstance.methods.accumulationFinalized().call(),
-                    contractInstance.methods.calcAccumulatedDividend(account).call()
+                    contractInstance.methods.calcAccumulatedDividend(account).call(),
+                    web3.eth.getBlock('latest')
                 ]);
                 if (!isCurrentAccount(account, contractInstance)) return false;
 
                 const poolWei = normalizeWei(pool);
                 const claimableWei = normalizeWei(claimable);
                 const end = BigInt(endTime.toString());
-                const now = BigInt(Math.floor(Date.now() / 1000));
+                // 以链上最新区块时间为准，避免本机时钟偏差导致“已开放/未开放”判断错误
+                const now = BigInt(latestBlock && latestBlock.timestamp
+                    ? latestBlock.timestamp
+                    : Math.floor(Date.now() / 1000));
                 const isOpen = end > 0n && now >= end;
                 const isFinalized = finalized.toString() === '1';
                 const hasClaimable = hasPositiveWei(claimableWei);
@@ -910,7 +914,7 @@
                 } else if (!isOpen) {
                     accumulationStatusEl.textContent = `年度分红尚未开放，calcAccumulatedDividend 在未开放时返回 0；当前已快照轮次为 ${roundText}。`;
                 } else if (!isFinalized && hasPositiveWei(poolWei)) {
-                    accumulationStatusEl.textContent = '已到开放时间，但本轮尚未快照，calcAccumulatedDividend 当前返回 0。使用年度领取按钮发送真实 claimAccumulated() 交易时，首次交易可触发 finalizeAccumulation 并尝试领取；若无权重或份额，交易会失败。';
+                    accumulationStatusEl.textContent = '已到开放时间，但本轮尚未快照。领取年度分红时会先调用 finalizeAccumulation() 完成快照，再按权重领取。';
                 } else if (!isFinalized) {
                     accumulationStatusEl.textContent = '已到开放时间，但年度池当前为 0，尚未快照，calcAccumulatedDividend 返回 0，当前无法领取。';
                 } else if (!hasClaimable) {
@@ -1028,18 +1032,27 @@
                     throw new Error('年度分红查询失败，未发送交易');
                 }
 
-                const amountWei = accumulatedClaimableWei;
-                const hasAmount = hasPositiveWei(amountWei);
-                const canTriggerSnapshot = accumulationCanFinalize;
-                if (!hasAmount && !canTriggerSnapshot) {
-                    alert('calcAccumulatedDividend 返回 0，且当前不满足首次领取触发快照的条件，未发送交易。');
+                let amountWei = accumulatedClaimableWei;
+                let hasAmount = hasPositiveWei(amountWei);
+
+                // 已到开放时间但尚未快照时，先单独发 finalizeAccumulation()，避免 claimAccumulated() 整体回滚
+                if (!hasAmount && accumulationCanFinalize) {
+                    if (!confirm('已到年度开放时间但本轮尚未快照。\n\n将先调用 finalizeAccumulation() 完成快照，然后重新读取可领取金额。确定继续吗？')) return;
+                    await prepareTransaction(account);
+                    await rewardManagerContract.methods.finalizeAccumulation().send({ from: account });
+                    if (!await loadAccumulatedReward()) {
+                        throw new Error('快照后读取年度分红失败');
+                    }
+                    amountWei = accumulatedClaimableWei;
+                    hasAmount = hasPositiveWei(amountWei);
+                }
+
+                if (!hasAmount) {
+                    alert('calcAccumulatedDividend 当前返回 0，未发送领取交易。');
                     return;
                 }
 
-                const confirmText = hasAmount
-                    ? `确认领取年度累积分红\n\n当前可领取：${formatBNB(amountWei)}\n\n将调用 claimAccumulated()，每个地址每轮只能领取一次。`
-                    : '本轮已到开放时间但尚未快照，calcAccumulatedDividend 当前返回 0。\n\n这次真实 claimAccumulated() 交易可触发 finalizeAccumulation 并尝试领取；若无权重或份额，交易会失败。确定继续吗？';
-                if (!confirm(confirmText)) return;
+                if (!confirm(`确认领取年度累积分红\n\n当前可领取：${formatBNB(amountWei)}\n\n将调用 claimAccumulated()，每个地址每轮只能领取一次。`)) return;
 
                 await prepareTransaction(account);
                 await rewardManagerContract.methods.claimAccumulated().send({ from: account });
@@ -1074,12 +1087,27 @@
                 }
 
                 const dailyWei = dailyClaimableWei;
-                const accumulatedWei = accumulatedClaimableWei;
                 const hasDaily = hasPositiveWei(dailyWei);
+
+                // 年度已到开放时间但尚未快照：先发 finalizeAccumulation()，再重新读取可领取金额
+                if (!hasPositiveWei(accumulatedClaimableWei) && accumulationCanFinalize) {
+                    if (confirm('年度累积池已到开放时间但尚未快照，将先调用 finalizeAccumulation() 完成快照。继续吗？')) {
+                        await prepareTransaction(account);
+                        await rewardManagerContract.methods.finalizeAccumulation().send({ from: account });
+                        completed.push('年度快照');
+                        if (!await loadAccumulatedReward()) {
+                            throw new Error('快照后读取年度分红失败');
+                        }
+                    }
+                }
+
+                const accumulatedWei = accumulatedClaimableWei;
                 const hasAccumulated = hasPositiveWei(accumulatedWei);
 
                 if (!hasDaily && !hasAccumulated) {
-                    alert('日常与年度 calc 返回的可领取 amount 均为 0，一键领取不会发送交易。\n\n若年度已到期但尚未快照，请使用年度领取按钮发送首次真实领取交易。');
+                    alert(completed.length > 0
+                        ? '年度快照已完成，但当前可领取金额为 0，未发送领取交易。'
+                        : '日常与年度 calc 返回的可领取 amount 均为 0，一键领取不会发送交易。');
                     return;
                 }
 
