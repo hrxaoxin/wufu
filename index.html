@@ -967,6 +967,11 @@
             updateWalletButton();
         }
 
+        function isEmptyRevert(error) {
+            const message = error && error.message ? error.message : String(error);
+            return /execution reverted:\s*0x/i.test(message);
+        }
+
         function getErrorMessage(error, fallback) {
             if (error && error.code === 4001) return '您取消了钱包操作';
             const message = error && typeof error.message === 'string' ? error.message : '';
@@ -1179,27 +1184,41 @@
                     return;
                 }
 
+                const accumulatedPoolRequest = contract.methods.accumulatedPool().call().catch(function(error) {
+                    if (isEmptyRevert(error)) return null;
+                    throw error;
+                });
                 const result = await Promise.all([
                     contract.methods.dividendPool().call(),
-                    contract.methods.accumulatedPool().call(),
+                    accumulatedPoolRequest,
                     contract.methods.totalDistributed().call(),
                     contract.methods.holdersCount().call()
                 ]);
                 if (requestId !== dataRequestId || contract !== rewardManagerContract) return;
 
                 const dividendPoolWei = toUintString(result[0]);
-                const accumulatedPoolWei = toUintString(result[1]);
                 const totalDistributedWei = toUintString(result[2]);
                 const holdersCount = toUintString(result[3]);
+                setAmount('dailyPool', dividendPoolWei);
+                setAmount('distributed', totalDistributedWei);
+                document.getElementById('holders').textContent = holdersCount;
+
+                if (result[1] === null) {
+                    ['totalPool', 'unclaimedDividend', 'accumulatedPool'].forEach(function(id) {
+                        const element = document.getElementById(id);
+                        element.textContent = '--';
+                        element.title = '当前链上 RewardManager 实现尚未提供 accumulatedPool()';
+                    });
+                    setDataStatus('日常分红数据已同步；链上 RewardManager 尚未升级，年度池及汇总数据将在合约升级后显示', true);
+                    return;
+                }
+
+                const accumulatedPoolWei = toUintString(result[1]);
                 const unclaimedWei = (BigInt(dividendPoolWei) + BigInt(accumulatedPoolWei)).toString();
                 const totalPoolWei = (BigInt(totalDistributedWei) + BigInt(unclaimedWei)).toString();
-
-                setAmount('dailyPool', dividendPoolWei);
                 setAmount('accumulatedPool', accumulatedPoolWei);
-                setAmount('distributed', totalDistributedWei);
                 setAmount('unclaimedDividend', unclaimedWei);
                 setAmount('totalPool', totalPoolWei);
-                document.getElementById('holders').textContent = holdersCount;
 
                 setDataStatus('已同步 BSC 主网 RewardManager 链上数据；金额显示保留 4 位小数，悬停可查看精确 wei 值', false);
             } catch (error) {

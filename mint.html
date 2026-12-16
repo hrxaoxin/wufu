@@ -225,6 +225,11 @@
             return error && error.message ? error.message : String(error);
         }
 
+        function isEmptyRevert(error) {
+            const message = error && error.message ? error.message : String(error);
+            return /execution reverted:\s*0x/i.test(message);
+        }
+
         function pendingKey() {
             return `wufu:mint:56:${fiveBlessingsNFTAddress.toLowerCase()}:${accounts[0].toLowerCase()}`;
         }
@@ -313,6 +318,7 @@
                 tokenBurnerContract = new web3.eth.Contract(window.tokenBurnerABI, tokenBurnerAddress);
                 fiveBlessingsNFTContract = new web3.eth.Contract(window.fiveBlessingsNFTABI, fiveBlessingsNFTAddress);
                 walletAddress.textContent = shortAddress(accounts[0]);
+                await validateMintContractVersion();
                 await refreshAccountData();
                 connectionStatus.textContent = '已连接 BSC 主网';
                 connectionStatus.style.color = '#4CAF50';
@@ -331,6 +337,30 @@
             }
             if (!accounts.length) throw new Error('请先连接钱包');
             await ensureBscMainnet();
+        }
+
+        async function validateMintContractVersion() {
+            const account = accounts[0];
+            try {
+                await tokenBurnerContract.methods.currentBurnAmount().call();
+            } catch (error) {
+                if (isEmptyRevert(error)) {
+                    throw new Error('链上 TokenBurner 尚未升级，缺少 currentBurnAmount() 接口。已暂停授权、销毁和铸造，请先升级合约实现');
+                }
+                throw error;
+            }
+
+            try {
+                await Promise.all([
+                    fiveBlessingsNFTContract.methods.mintCommitmentBlocks(account).call(),
+                    fiveBlessingsNFTContract.methods.mintCommitments(account).call()
+                ]);
+            } catch (error) {
+                if (isEmptyRevert(error)) {
+                    throw new Error('链上 FiveBlessingsNFT 尚未升级，缺少 commit/reveal 铸造接口。为避免销毁后无法铸造，已暂停相关操作，请先升级合约实现');
+                }
+                throw error;
+            }
         }
 
         async function refreshAccountData() {

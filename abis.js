@@ -3,10 +3,10 @@
 // 合约地址
 window.contractAddresses = {
     tokenContract: '0xd06994d9ff24dc4a579f53c91f65d95b6be97777', // 代币合约地址
-    rewardManager: '0x3aAe06CC813ED61B5BF46ef89A26721cb83F9d14', // RewardManager代理合约地址
-    tokenBurner: '0x8a6437e1F2A8b7F07f5F383B36fDf4D640f81E1a', // TokenBurner代理合约地址
-    fiveBlessingsNFT: '0xaBf66eee8a02bCEe1a94e1c04B7b2705966B0523', // FiveBlessingsNFT代理合约地址
-    nftTrading: '0x97fFAb23e26b45F8bab80E4A64Ac51369f4Ff5E4' // NFTTrading代理合约地址
+    rewardManager: '0x0891EEa892657d428255DE820f017A5CcBFec33D', // RewardManager代理合约地址
+    tokenBurner: '0xAc8c694f3B1BA5BAE5B09F73EC136Dcc8843bB5e', // TokenBurner代理合约地址
+    fiveBlessingsNFT: '0x83BC27c0dD034F9573999555Ad1921714E6CEbfF', // FiveBlessingsNFT代理合约地址
+    nftTrading: '0x1393f981fA39233168efd23D75F46730503f4E42' // NFTTrading代理合约地址
 }; 
 
 // 兼容旧版本的单独地址变量
